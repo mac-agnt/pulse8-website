@@ -35,3 +35,30 @@ export const onlineCoursesLoginUrl = "https://www.videotilehost.com/pulse8/index
 
 /** The learner "Join a course" page that the old nav item pointed at. */
 export const joinCourseUrl = "https://www.p8courses.com/";
+
+/**
+ * Blended learning on the public site: the one switch.
+ *
+ * Off (3 December 2026): Pulse 8 Blended Learning isn't approved to be sold
+ * yet. While it is off, nothing public mentions blended learning: courses
+ * delivered "Blended" and every course from the Blended Learning feed are not
+ * listed, their pages 404, their dates are not on /book, the menu items and
+ * filters are gone, /student-login/blended goes to /courses, and checkout
+ * refuses Blended Learning days. The code, the feed and the env vars stay in
+ * place: set this to true and redeploy to bring it all back.
+ */
+export const blendedLearningOnSite = false;
+
+/**
+ * Takes "blended" out of a list of formats while blended learning is off:
+ * "in-person, blended and online" -> "in-person and online",
+ * "blended, in-person and online" -> "in-person and online".
+ * Used on copy staff can edit, so a saved headline follows the switch too.
+ */
+export function withoutBlended(text: string): string {
+  if (blendedLearningOnSite) return text;
+  return text
+    .replace(/,\s*blended\s+and\s+/gi, " and ")
+    .replace(/\bblended,\s*/gi, "")
+    .replace(/\s+and\s+blended\b/gi, "");
+}

@@ -8,11 +8,12 @@ import { CourseBrowser, CourseCard } from "@/components/sections/Courses";
 import { getCourseDetail } from "@/lib/course-details";
 import { readPublicContent } from "@/lib/content.server";
 import { medicationIntro, onBlendedLearning } from "@/lib/data";
+import { blendedLearningOnSite, withoutBlended } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Courses | Pulse 8",
   description:
-    "First aid, CPR, fire safety, manual handling and workplace safety courses. Classroom, blended and online, with PHECC and CPD certification.",
+    withoutBlended("First aid, CPR, fire safety, manual handling and workplace safety courses. Classroom, blended and online, with PHECC and CPD certification."),
 };
 
 // Card copy comes from the file the dashboard writes.
@@ -21,7 +22,7 @@ export const dynamic = "force-dynamic";
 export default async function CoursesPage() {
   const { courses } = await readPublicContent();
   const medication = courses.filter((course) => course.category === "medication");
-  const blended = courses.filter(onBlendedLearning);
+  const blended = blendedLearningOnSite ? courses.filter(onBlendedLearning) : [];
 
   // The old site's "E-Learning Courses" page, now a band on this one: every
   // course that can be bought and started on the e-learning portal.
@@ -33,7 +34,7 @@ export default async function CoursesPage() {
   return (
     <PageShell className="pb-0 md:pb-0">
       <PageIntro label="Courses" title="Every course we run">
-        Explore in-person, blended and online training. Select a course for more details
+        {withoutBlended("Explore in-person, blended and online training.")} Select a course for more details
         and upcoming dates, or ask us about training at your premises.
       </PageIntro>
 

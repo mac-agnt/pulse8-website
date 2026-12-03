@@ -13,6 +13,8 @@
  * dashboard's content file, and only the booking API reads them.
  */
 
+import { blendedLearningOnSite } from "@/lib/site-config";
+
 export type Delivery = "Classroom" | "Online" | "Blended";
 
 /** Catalogue groupings. Separate from delivery format, which has its own filter. */
@@ -89,6 +91,15 @@ export function isPublished(course: Pick<Course, "status">): boolean {
  */
 export function onBlendedLearning(course: Pick<Course, "slug" | "blendedCourseId">): boolean {
   return Boolean(course.blendedCourseId) || course.slug === "first-aid-response-blended";
+}
+
+/**
+ * Whether a course may appear on the public site. While blended learning is
+ * switched off (lib/site-config.ts), courses delivered "Blended" and courses
+ * on Pulse 8 Blended Learning are not shown, booked or listed anywhere.
+ */
+export function offeredOnSite(course: Pick<Course, "slug" | "delivery" | "blendedCourseId">): boolean {
+  return blendedLearningOnSite || (course.delivery !== "Blended" && !onBlendedLearning(course));
 }
 
 export const courses: Course[] = [
@@ -359,12 +370,9 @@ export const courses: Course[] = [
   },
 ];
 
-export const deliveryFilters: Array<"All" | Delivery> = [
-  "All",
-  "Classroom",
-  "Blended",
-  "Online",
-];
+export const deliveryFilters: Array<"All" | Delivery> = (
+  ["All", "Classroom", "Blended", "Online"] as const
+).filter((option) => blendedLearningOnSite || option !== "Blended");
 
 export type Sector = {
   name: string;

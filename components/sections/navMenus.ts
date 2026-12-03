@@ -20,7 +20,7 @@ import {
   SignIn,
   Syringe,
 } from "@phosphor-icons/react";
-import { blendedLoginPath, joinCourseUrl, onlineCoursesLoginUrl } from "@/lib/site-config";
+import { blendedLearningOnSite, blendedLoginPath, joinCourseUrl, onlineCoursesLoginUrl } from "@/lib/site-config";
 
 /**
  * Menus for the desktop navigation. Shop entries mirror the categories in
@@ -58,16 +58,20 @@ export const navItems: NavItem[] = [
         items: [
           {
             label: "All courses",
-            description: "In-person, blended and online",
+            description: blendedLearningOnSite ? "In-person, blended and online" : "In-person and online",
             href: "/courses",
             icon: ListChecks,
           },
-          {
-            label: "Blended learning",
-            description: "Theory online, then a practical day",
-            href: "/courses#blended-learning",
-            icon: Laptop,
-          },
+          ...(blendedLearningOnSite
+            ? [
+                {
+                  label: "Blended learning",
+                  description: "Theory online, then a practical day",
+                  href: "/courses#blended-learning",
+                  icon: Laptop,
+                },
+              ]
+            : []),
           {
             label: "Course dates",
             description: "Upcoming dates by course and format",
@@ -155,13 +159,17 @@ export const navItems: NavItem[] = [
  * one menu rather than one link. Each opens in a new tab, like "Join a course".
  */
 export const studentLoginItems: NavEntry[] = [
-  {
-    label: "Blended learning",
-    description: "Your online part, from your booking email",
-    href: blendedLoginPath,
-    icon: Laptop,
-    external: true,
-  },
+  ...(blendedLearningOnSite
+    ? [
+        {
+          label: "Blended learning",
+          description: "Your online part, from your booking email",
+          href: blendedLoginPath,
+          icon: Laptop,
+          external: true,
+        },
+      ]
+    : []),
   {
     label: "Online courses",
     description: "Courses bought online",

@@ -8,6 +8,7 @@ import { isoDate } from "@/lib/schedule";
 import { Card, Field, Select, TextInput, Toggle } from "@/components/admin/Field";
 import { AdminButton, Badge, EuroInput, Notice } from "@/components/admin/ui";
 import { adminApi } from "@/components/admin/api";
+import { blendedLearningOnSite } from "@/lib/site-config";
 
 type DateRow = ExtraSession & { booked: number };
 type CourseOption = {
@@ -414,7 +415,9 @@ export function DatesPanel() {
       )}
 
       <p className="text-[0.75rem] text-ink-faint">
-        Blended learning practical days are added in Blended Learning&apos;s admin and appear on the booking page from there.
+        {blendedLearningOnSite
+          ? "Blended learning practical days are added in Blended Learning’s admin and appear on the booking page from there. "
+          : null}
         Booked counts include people paying right now.
       </p>
     </div>

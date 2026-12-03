@@ -1,7 +1,8 @@
 import "server-only";
 import { defaultCoursePrices } from "@/lib/course-prices.server";
 import { blendedCatalogue } from "@/lib/blended/feed.server";
-import { isPublished, toPublicCourse, type PublicCourse } from "@/lib/data";
+import { isPublished, offeredOnSite, toPublicCourse, type PublicCourse } from "@/lib/data";
+import { blendedLearningOnSite, withoutBlended } from "@/lib/site-config";
 import type { SiteContent } from "@/lib/content";
 import { adminStore } from "@/lib/admin/store.server";
 import { seedDocs } from "@/lib/admin/seed.server";
@@ -99,11 +100,15 @@ export type PublicContent = Omit<SiteContent, "courses"> & {
  * website counterpart gets a generated entry. If BL is unreachable those
  * simply drop out. The dashboard reads `readContent`, so nothing from BL is
  * ever saved into the content file.
+ *
+ * While blended learning is switched off (lib/site-config.ts) the feed is not
+ * read, blended courses are left out, and "blended" is taken out of the
+ * editable copy.
  */
 export async function readPublicContent(): Promise<PublicContent> {
   const content = await readContentForDisplay();
-  const published = content.courses.filter(isPublished);
-  const catalogue = await blendedCatalogue(published);
+  const published = content.courses.filter(isPublished).filter(offeredOnSite);
+  const catalogue = blendedLearningOnSite ? await blendedCatalogue(published) : ({ ok: false } as const);
   const linkedIds = new Map(
     catalogue.ok
       ? catalogue.courses.filter((item) => item.linked).map((item) => [item.slug, item.id] as const)
@@ -118,10 +123,19 @@ export async function readPublicContent(): Promise<PublicContent> {
   ].map(toPublicCourse);
   return {
     ...content,
+    hero: { ...content.hero, subline: withoutBlended(content.hero.subline) },
+    process: {
+      heading: withoutBlended(content.process.heading),
+      steps: content.process.steps.map((step) => ({
+        title: withoutBlended(step.title),
+        body: withoutBlended(step.body),
+      })),
+    },
     courses,
     // The course count is derived from the catalogue, never typed in.
-    facts: content.facts.map((fact) =>
-      fact.label === "Courses" ? { ...fact, value: String(courses.length) } : fact,
-    ),
+    facts: content.facts.map((fact) => {
+      const shown = { ...fact, note: withoutBlended(fact.note) };
+      return fact.label === "Courses" ? { ...shown, value: String(courses.length) } : shown;
+    }),
   };
 }

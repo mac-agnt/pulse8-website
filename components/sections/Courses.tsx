@@ -15,6 +15,7 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/cn";
 import { deliveryFilters, type Delivery, type PublicCourse } from "@/lib/data";
+import { withoutBlended } from "@/lib/site-config";
 import { duration as dur, ease, viewport } from "@/lib/motion";
 
 const INITIAL_COUNT = 9;
@@ -328,7 +329,7 @@ export function Courses({ courses }: { courses: PublicCourse[] }) {
           Explore our training courses
         </h2>
         <p className="mt-5 max-w-[58ch] text-lg text-ink-muted">
-          Browse in-person, blended and online courses. View course details and upcoming
+          {withoutBlended("Browse in-person, blended and online courses.")} View course details and upcoming
           dates, or ask us about training at your premises.
         </p>
 

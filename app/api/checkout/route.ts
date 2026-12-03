@@ -9,6 +9,7 @@ import {
 import { stripeClient } from "@/lib/booking/stripe.server";
 import { attachCheckout, createHold, releaseHold, type Attendee } from "@/lib/booking/store.server";
 import { getBookableSession, isBlendedSessionId } from "@/lib/sessions.server";
+import { blendedLearningOnSite } from "@/lib/site-config";
 import { formatDayLong } from "@/lib/schedule";
 import { clientKey, emailAddress, phoneNumber, rateLimited, singleLine } from "@/lib/validate.server";
 
@@ -93,6 +94,9 @@ export async function POST(request: Request) {
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_PLACES_PER_BOOKING) {
     return fail(400, `You can book between 1 and ${MAX_PLACES_PER_BOOKING} places online.`);
   }
+
+  // Blended learning switched off (lib/site-config.ts): its days can't be booked.
+  if (isBlendedSessionId(sessionId) && !blendedLearningOnSite) return fail(409, NOT_OPEN);
 
   let attendees: Attendee[] | undefined;
   if (isBlendedSessionId(sessionId)) {

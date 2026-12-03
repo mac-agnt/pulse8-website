@@ -22,13 +22,16 @@ import { cn } from "@/lib/cn";
 import { colourFor, families } from "@/lib/course-families";
 import { formatDayLong, fromIso, type PublicSession } from "@/lib/schedule";
 import type { Delivery } from "@/lib/data";
+import { blendedLearningOnSite } from "@/lib/site-config";
 import { ease } from "@/lib/motion";
 
 type DeliveryFilter = "All" | Delivery;
 type View = "list" | "calendar";
 
 /** Online courses have no dates (they start any time on the e-learning portal), so no Online filter. */
-const deliveryOptions: DeliveryFilter[] = ["All", "Classroom", "Blended"];
+const deliveryOptions: DeliveryFilter[] = blendedLearningOnSite
+  ? ["All", "Classroom", "Blended"]
+  : ["All", "Classroom"];
 
 const control =
   "h-10 rounded-full border border-border bg-surface px-4 text-[0.875rem] text-ink transition-colors duration-200 hover:border-ink-faint";
