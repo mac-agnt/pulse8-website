@@ -9,6 +9,7 @@ import { Card, Field, TextArea } from "@/components/admin/Field";
 import { AdminButton, Badge, EuroInput, Notice } from "@/components/admin/ui";
 import { adminApi, formatWhen } from "@/components/admin/api";
 import { blendedLearningOnSite } from "@/lib/site-config";
+import { offeredOnSite } from "@/lib/on-site";
 
 type PricesData = {
   classroom: Array<{ slug: string; title: string; delivery: string; draft: boolean; price: number | null }>;
@@ -192,7 +193,7 @@ export function PricesPanel() {
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-[0.875rem] font-medium text-ink">{course.title}</span>
                       <span className="text-[0.75rem] text-ink-faint">
-                        {course.delivery} · {course.draft ? "hidden from the site (draft)" : course.delivery === "Blended" && !blendedLearningOnSite ? "hidden from the site for now" : normal(value) ? "bookable online" : "Enquire only"}
+                        {course.delivery} · {course.draft ? "hidden from the site (draft)" : !offeredOnSite(course) ? "hidden from the site for now" : normal(value) ? "bookable online" : "Enquire only"}
                       </span>
                     </span>
                     <EuroInput

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { courses, isPublished, offeredOnSite } from "@/lib/data";
+import { courses, isPublished } from "@/lib/data";
+import { offeredOnSite } from "@/lib/on-site";
 import { categories, products } from "@/lib/shop";
 import { policyPages } from "@/lib/policies";
 

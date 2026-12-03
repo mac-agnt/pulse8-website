@@ -1,7 +1,8 @@
 import "server-only";
 import { defaultCoursePrices } from "@/lib/course-prices.server";
 import { blendedCatalogue } from "@/lib/blended/feed.server";
-import { isPublished, offeredOnSite, toPublicCourse, type PublicCourse } from "@/lib/data";
+import { isPublished, toPublicCourse, type PublicCourse } from "@/lib/data";
+import { offeredOnSite, publicDelivery } from "@/lib/on-site";
 import { blendedLearningOnSite, withoutBlended } from "@/lib/site-config";
 import type { SiteContent } from "@/lib/content";
 import { adminStore } from "@/lib/admin/store.server";
@@ -120,7 +121,9 @@ export async function readPublicContent(): Promise<PublicContent> {
       linkedIds.has(course.slug) ? { ...course, blendedCourseId: linkedIds.get(course.slug) } : course,
     ),
     ...generated,
-  ].map(toPublicCourse);
+  ]
+    .map(toPublicCourse)
+    .map((course) => ({ ...course, delivery: publicDelivery(course.delivery) }));
   return {
     ...content,
     hero: { ...content.hero, subline: withoutBlended(content.hero.subline) },

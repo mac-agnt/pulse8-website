@@ -4,7 +4,8 @@ import { paymentConfig } from "@/lib/booking/config.server";
 import { seatsTakenBySession } from "@/lib/booking/store.server";
 import { blendedCatalogue } from "@/lib/blended/feed.server";
 import { BLENDED_SESSION_PREFIX, type BlendedSession } from "@/lib/blended/map";
-import { isPublished, offeredOnSite, type Course } from "@/lib/data";
+import { isPublished, type Course } from "@/lib/data";
+import { offeredOnSite, publicSessionDelivery } from "@/lib/on-site";
 import { blendedLearningOnSite } from "@/lib/site-config";
 import type { ExtraSession } from "@/lib/content";
 import {
@@ -99,7 +100,7 @@ export async function getPublicSessions(now: Date = new Date()): Promise<PublicS
     .filter(({ session }) => isUpcoming(session, now))
     .map(({ session, cents }) => {
       const seatsLeft = Math.max(0, session.seatsLeft - (taken.get(session.id) ?? 0));
-      const next = { ...session, seatsLeft };
+      const next = { ...session, seatsLeft, delivery: publicSessionDelivery(session.delivery) };
       return { ...next, action: actionFor(next, cents, canPay) };
     })
     .sort(compareSessions);

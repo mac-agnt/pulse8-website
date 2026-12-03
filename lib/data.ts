@@ -93,14 +93,7 @@ export function onBlendedLearning(course: Pick<Course, "slug" | "blendedCourseId
   return Boolean(course.blendedCourseId) || course.slug === "first-aid-response-blended";
 }
 
-/**
- * Whether a course may appear on the public site. While blended learning is
- * switched off (lib/site-config.ts), courses delivered "Blended" and courses
- * on Pulse 8 Blended Learning are not shown, booked or listed anywhere.
- */
-export function offeredOnSite(course: Pick<Course, "slug" | "delivery" | "blendedCourseId">): boolean {
-  return blendedLearningOnSite || (course.delivery !== "Blended" && !onBlendedLearning(course));
-}
+/* Whether a course is shown while blended learning is off: lib/on-site.ts. */
 
 export const courses: Course[] = [
   {
