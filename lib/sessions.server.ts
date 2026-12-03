@@ -4,7 +4,8 @@ import { paymentConfig } from "@/lib/booking/config.server";
 import { seatsTakenBySession } from "@/lib/booking/store.server";
 import { blendedCatalogue } from "@/lib/blended/feed.server";
 import { BLENDED_SESSION_PREFIX, type BlendedSession } from "@/lib/blended/map";
-import { isPublished, type Course } from "@/lib/data";
+import { isPublished, offeredOnSite, type Course } from "@/lib/data";
+import { blendedLearningOnSite } from "@/lib/site-config";
 import type { ExtraSession } from "@/lib/content";
 import {
   buildSchedule,
@@ -73,14 +74,14 @@ function asSession({ blSessionId: _id, ...session }: BlendedSession): Session {
  */
 export async function getPublicSessions(now: Date = new Date()): Promise<PublicSession[]> {
   const content = await readContentForDisplay();
-  const courses = content.courses.filter(isPublished);
+  const courses = content.courses.filter(isPublished).filter(offeredOnSite);
   const bySlug = new Map(courses.map((course) => [course.slug, course]));
   const canPay = paymentConfig() !== null;
 
   const [sessions, taken, catalogue] = await Promise.all([
     allSessions(courses, content.extraSessions, now),
     seatsTakenBySession(now.getTime()).catch(() => new Map<string, number>()),
-    blendedCatalogue(courses),
+    blendedLearningOnSite ? blendedCatalogue(courses) : Promise.resolve({ ok: false } as const),
   ]);
 
   const extras = new Map(content.extraSessions.map((extra) => [extra.id, extra]));
@@ -120,9 +121,10 @@ export type BookableSession = {
  */
 export async function getBookableSession(sessionId: string, now: Date = new Date()): Promise<BookableSession | null> {
   const content = await readContent();
-  const courses = content.courses.filter(isPublished);
+  const courses = content.courses.filter(isPublished).filter(offeredOnSite);
 
   if (isBlendedSessionId(sessionId)) {
+    if (!blendedLearningOnSite) return null;
     const catalogue = await blendedCatalogue(courses, { fresh: true });
     if (!catalogue.ok) return null;
     for (const item of catalogue.courses) {

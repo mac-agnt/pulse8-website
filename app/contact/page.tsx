@@ -13,6 +13,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { QuoteForm } from "@/components/sections/QuoteForm";
 import { contact } from "@/lib/data";
 import { readPublicContent } from "@/lib/content.server";
+import { blendedLearningOnSite } from "@/lib/site-config";
 import { whatsappUrl } from "@/lib/site-config";
 
 export const metadata: Metadata = {
@@ -97,9 +98,10 @@ export default async function ContactPage({
             <div>
               <h2 className="text-lg font-semibold">Where we train</h2>
               <p className="mt-2 max-w-[40ch] leading-relaxed text-ink-muted">
-                We deliver health and safety training nationwide through blended learning,
-                in-person training and online courses. We can also train your team at your
-                workplace, school or club.
+                {blendedLearningOnSite
+                  ? "We deliver health and safety training nationwide through blended learning, in-person training and online courses."
+                  : "We deliver health and safety training nationwide through in-person training and online courses."}{" "}
+                We can also train your team at your workplace, school or club.
               </p>
             </div>
           </div>

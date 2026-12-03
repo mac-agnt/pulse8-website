@@ -8,6 +8,7 @@ import type { DeliveryRates } from "@/lib/shop-delivery";
 import { Card, Field, TextArea } from "@/components/admin/Field";
 import { AdminButton, Badge, EuroInput, Notice } from "@/components/admin/ui";
 import { adminApi, formatWhen } from "@/components/admin/api";
+import { blendedLearningOnSite } from "@/lib/site-config";
 
 type PricesData = {
   classroom: Array<{ slug: string; title: string; delivery: string; draft: boolean; price: number | null }>;
@@ -180,7 +181,7 @@ export function PricesPanel() {
         <>
           <Card
             title="Courses Pulse 8 runs"
-            description="Classroom and blended courses, euro per person, including VAT where it applies. Leave a price blank and the course shows “Enquire” instead of “Book”. A date can have its own price (Course dates)."
+            description={`${blendedLearningOnSite ? "Classroom and blended courses" : "Courses run in person"}, euro per person, including VAT where it applies. Leave a price blank and the course shows “Enquire” instead of “Book”. A date can have its own price (Course dates).`}
             action={enquireCount ? <Badge tone="muted">{enquireCount} on Enquire</Badge> : undefined}
           >
             <ul className="flex flex-col divide-y divide-border">
@@ -191,7 +192,7 @@ export function PricesPanel() {
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-[0.875rem] font-medium text-ink">{course.title}</span>
                       <span className="text-[0.75rem] text-ink-faint">
-                        {course.delivery} · {course.draft ? "hidden from the site (draft)" : normal(value) ? "bookable online" : "Enquire only"}
+                        {course.delivery} · {course.draft ? "hidden from the site (draft)" : course.delivery === "Blended" && !blendedLearningOnSite ? "hidden from the site for now" : normal(value) ? "bookable online" : "Enquire only"}
                       </span>
                     </span>
                     <EuroInput
@@ -207,6 +208,7 @@ export function PricesPanel() {
             </ul>
           </Card>
 
+          {blendedLearningOnSite ? (
           <Card
             title="Blended Learning courses"
             description="Run through the Blended Learning app: their prices and practical days are set in its admin. Shown here so you can check them."
@@ -245,6 +247,7 @@ export function PricesPanel() {
               </ul>
             )}
           </Card>
+          ) : null}
 
           {data.online.length ? (
             <Card title="Online courses" description="Sold and priced on Videotile, not on this website.">
